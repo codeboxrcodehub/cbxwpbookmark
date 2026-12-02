@@ -4286,8 +4286,8 @@ class CBXWPBookmarkHelper {
         try {
             $limit    = isset( $filters['limit'] ) ? intval( $filters['limit'] ) : 10;
             $page     = isset( $filters['page'] ) ? intval( $filters['page'] ) : 1;
-            $order_by = isset( $filters['order_by'] ) && $filters['order_by'] ? sanitize_text_field( $filters['order_by'] ) : 'id';
-            $order    = isset( $filters['sort'] ) && $filters['sort'] ? sanitize_text_field( $filters['sort'] ) : 'desc';
+            $order_by = isset( $filters['order_by'] ) && $filters['order_by'] ? sanitize_text_field( wp_unslash($filters['order_by']) ) : 'id';
+            $order    = isset( $filters['sort'] ) && $filters['sort'] ? sanitize_text_field( wp_unslash($filters['sort']) ) : 'desc';
             $search   = $filters['search'] ?? null;
             $cat_id   = $filters['cat_id'] ?? null;
             $type     = $filters['type'] ?? null;
@@ -4354,8 +4354,8 @@ class CBXWPBookmarkHelper {
         try {
             $limit    = isset( $filters['limit'] ) ? intval( $filters['limit'] ) : 10;
             $page     = isset( $filters['page'] ) ? intval( $filters['page'] ) : 1;
-            $order_by = isset( $filters['order_by'] ) && $filters['order_by'] ? sanitize_text_field( $filters['order_by'] ) : 'id';
-            $order    = isset( $filters['sort'] ) && $filters['sort'] ? sanitize_text_field( $filters['sort'] ) : 'desc';
+            $order_by = isset( $filters['order_by'] ) && $filters['order_by'] ? sanitize_text_field( wp_unslash($filters['order_by']) ) : 'id';
+            $order    = isset( $filters['sort'] ) && $filters['sort'] ? sanitize_text_field( wp_unslash($filters['sort']) ) : 'desc';
             $search   = $filters['search'] ?? null;
 
             $userId = isset( $filters['user_id'] ) ? intval( $filters['user_id'] ) : 0;

@@ -717,6 +717,7 @@ return array(
     'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\ElementReference\\Subject' => $vendorDir . '/enshrined/svg-sanitize/src/ElementReference/Subject.php',
     'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\ElementReference\\Usage' => $vendorDir . '/enshrined/svg-sanitize/src/ElementReference/Usage.php',
     'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\Exceptions\\NestingException' => $vendorDir . '/enshrined/svg-sanitize/src/Exceptions/NestingException.php',
+    'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\Exceptions\\RegexException' => $vendorDir . '/enshrined/svg-sanitize/src/Exceptions/RegexException.php',
     'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\Helper' => $vendorDir . '/enshrined/svg-sanitize/src/Helper.php',
     'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\Sanitizer' => $vendorDir . '/enshrined/svg-sanitize/src/Sanitizer.php',
     'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\data\\AllowedAttributes' => $vendorDir . '/enshrined/svg-sanitize/src/data/AllowedAttributes.php',

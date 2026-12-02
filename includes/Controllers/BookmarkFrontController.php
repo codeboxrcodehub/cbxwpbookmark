@@ -231,7 +231,7 @@ class BookmarkFrontController {
 			}
 
 			$postData = [
-				'cat_id'            => isset( $data['cat_id'] ) ? sanitize_text_field( $data['cat_id'] ) : ''	
+				'cat_id'            => isset( $data['cat_id'] ) ? sanitize_text_field( absint($data['cat_id']) ) : ''
 			];
 
 			$postData['modyfied_date']    = gmdate( 'Y-m-d H:i:s' );

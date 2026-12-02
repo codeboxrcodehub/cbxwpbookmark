@@ -271,7 +271,7 @@ class CategoryFrontController {
 			}
 
 			$postData = [
-				'cat_name'            => isset( $data['cat_name'] ) ? sanitize_text_field( $data['cat_name'] ) : '',		
+				'cat_name'            => isset( $data['cat_name'] ) ? sanitize_text_field( wp_unslash( $data['cat_name'] ) ) : '',
 				'privacy'         	  => isset( $data['privacy'] ) ? absint( $data['privacy'] ) : 1,			
 			];
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace CBXWPBookmark\Controllers;
 
 // If this file is called directly, abort.
@@ -18,7 +19,7 @@ class CategoryController {
 	/**
 	 * Get all categories
 	 *
-	 * @param  WP_REST_Request  $request
+	 * @param WP_REST_Request $request
 	 *
 	 * @return WP_REST_Response
 	 * @since 1.0.0
@@ -35,24 +36,24 @@ class CategoryController {
 			$data = $request->get_params();
 
 			$filter['limit']    = isset( $data['limit'] ) ? absint( $data['limit'] ) : 10;
-			$filter['page']     = isset( $data['page'] ) ? absint( $data['page'] ) : 1;			
+			$filter['page']     = isset( $data['page'] ) ? absint( $data['page'] ) : 1;
 			$filter['order_by'] = $data['order_by'] ?? 'id';
 			$filter['sort']     = $data['sort'] ?? 'desc';
-			$filter['search']   = $data['search'] ?? null;		
+			$filter['search']   = $data['search'] ?? null;
 
 			$categoriesData = \CBXWPBookmarkHelper::categoryListing( $filter );
 
-			if(isset($categoriesData['error'])){
+			if ( isset( $categoriesData['error'] ) ) {
 				$resData = [
 					'success' => false,
 					'info'    => $categoriesData['error']
 				];
-			}else{
+			} else {
 				$resData = [
 					'success' => true,
 					'data'    => $categoriesData,
 					'info'    => esc_html__( 'List of category', 'cbxwpbookmark' )
-				];			
+				];
 			}
 			$response->set_data( $resData );
 		} catch ( Exception $e ) {
@@ -68,7 +69,7 @@ class CategoryController {
 	/**
 	 * Get single Category
 	 *
-	 * @param  WP_REST_Request  $request
+	 * @param WP_REST_Request $request
 	 *
 	 * @return WP_REST_Response
 	 * @since 1.0.0
@@ -88,7 +89,7 @@ class CategoryController {
 			}
 
 
-			$category = Category::with('user')->find( $requestData['id'] );
+			$category = Category::with( 'user' )->find( $requestData['id'] );
 
 			if ( ! $category ) {
 				throw new Exception( esc_html__( 'Category not found!', 'cbxwpbookmark' ) );
@@ -96,11 +97,11 @@ class CategoryController {
 
 
 			$response->set_data( [
-				'success'   => true,
-				'info'      => esc_html__( 'Category information', 'cbxwpbookmark' ),
-				'data'      => $category
+				'success' => true,
+				'info'    => esc_html__( 'Category information', 'cbxwpbookmark' ),
+				'data'    => $category
 			] );
-			
+
 		} catch ( Exception $e ) {
 			$response->set_data( [
 				'success' => false,
@@ -115,7 +116,7 @@ class CategoryController {
 	/**
 	 * Delete Category
 	 *
-	 * @param  WP_REST_Request  $request
+	 * @param WP_REST_Request $request
 	 *
 	 * @return WP_REST_Response
 	 * @since 1.0.0
@@ -140,7 +141,7 @@ class CategoryController {
 
 
 			foreach ( $ids as $id ) {
-				$category       = Category::query()->find( intval( $id ) );
+				$category = Category::query()->find( intval( $id ) );
 
 				if ( $category ) {
 					if ( $category->delete() ) {
@@ -190,7 +191,7 @@ class CategoryController {
 	/**
 	 * save Category
 	 *
-	 * @param  WP_REST_Request  $request
+	 * @param WP_REST_Request $request
 	 *
 	 * @return WP_REST_Response
 	 */
@@ -198,14 +199,14 @@ class CategoryController {
 		$response = new WP_REST_Response();
 		$response->set_status( 200 );
 
-		$data = $request->get_params();
+		$data          = $request->get_params();
 		$login_user_id = intval( get_current_user_id() );
 		try {
 
 			$validator = new Validator;
 
 			$validation = $validator->validate( $data, [
-				'cat_name'   => 'required'
+				'cat_name' => 'required'
 			] );
 
 			if ( $validation->fails() ) {
@@ -220,26 +221,26 @@ class CategoryController {
 			}
 
 			$postData = [
-				'cat_name'            => isset( $data['cat_name'] ) ? sanitize_text_field( $data['cat_name'] ) : '',		
-				'privacy'         	  => isset( $data['privacy'] ) ? absint( $data['privacy'] ) : 1,			
+				'cat_name' => isset( $data['cat_name'] ) ? sanitize_text_field( wp_unslash( $data['cat_name'] ) ) : '',
+				'privacy'  => isset( $data['privacy'] ) ? absint( $data['privacy'] ) : 1,
 			];
 
-			if ( isset( $data['id'] ) ) {	
-				$postData['modyfied_date']    = gmdate( 'Y-m-d H:i:s' );
+			if ( isset( $data['id'] ) ) {
+				$postData['modyfied_date'] = gmdate( 'Y-m-d H:i:s' );
 			} else {
-				$postData['user_id']     = absint( $login_user_id );
-				$postData['created_date']   = gmdate( 'Y-m-d H:i:s' );
+				$postData['user_id']      = absint( $login_user_id );
+				$postData['created_date'] = gmdate( 'Y-m-d H:i:s' );
 			}
 
 
 			$postData = apply_filters( 'cbxwpbookmark_category_posted_data', $postData );
 
-			if ( isset( $data['id'] ) ) {		
-				
+			if ( isset( $data['id'] ) ) {
+
 				do_action( 'cbxwpbookmark_before_category_update', $postData );
 
 				Category::query()->where( 'id', absint( $data['id'] ) )->update( $postData );
-				$savedCategory    = Category::find($data['id'] );
+				$savedCategory = Category::find( $data['id'] );
 
 				do_action( 'cbxbookmark_category_edit', $data['id'], $savedCategory->user_id, $savedCategory->cat_name );
 			} else {
@@ -251,7 +252,7 @@ class CategoryController {
 			}
 
 			if ( $savedCategory ) {
-				
+
 				if ( ! isset( $data['id'] ) ) {
 					do_action( 'cbxwpbookmark_category_created', $savedCategory, 'backend' );
 

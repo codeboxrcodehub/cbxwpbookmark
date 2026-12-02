@@ -79,7 +79,7 @@ class CBXWPBookmarkShortcodes {
 		add_shortcode( 'cbxwpbookmark-mycat', [ $this, 'category_shortcode' ] ); //bookmark category(old but can be use as new)
 
 		//show most bookmarked posts using shortcode
-		add_shortcode( 'cbxwpbookmark-most', [ $this, 'most_shortcode' ] ); //bookmarked post
+		add_shortcode( 'cbxwpbookmark-most', [ $this, 'most_shortcode' ] );
 
 		//user dashboard shortcodes
 		add_shortcode( 'cbxwpbookmark_user_dashboard', [ $this, 'user_dashboard_shortcode' ] );

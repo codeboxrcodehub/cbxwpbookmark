@@ -693,7 +693,7 @@ class CBXWPBookmarkAdmin {
 
 				$log_id   = isset( $submit_data['id'] ) ? absint( $submit_data['id'] ) : 0;
 				$privacy  = isset( $submit_data['privacy'] ) ? absint( $submit_data['privacy'] ) : 0;
-				$cat_name = isset( $submit_data['cat_name'] ) ? sanitize_text_field( $submit_data['cat_name'] ) : '';
+				$cat_name = isset( $submit_data['cat_name'] ) ? sanitize_text_field( wp_unslash($submit_data['cat_name']) ) : '';
 
 				$title_len = mb_strlen( $cat_name );
 
@@ -745,7 +745,7 @@ class CBXWPBookmarkAdmin {
 							$validation['error']            = false;
 							$validation['msg']              = $msg;
 							$validation['data']['id']       = $log_id;
-							$validation['data']['cat_name'] = stripslashes( $cat_name );
+							$validation['data']['cat_name'] =  $cat_name;
 							$validation['data']['privacy']  = $privacy;
 							$validation['data']['status']   = 'updated';
 
@@ -773,7 +773,7 @@ class CBXWPBookmarkAdmin {
 							$validation['error']            = false;
 							$validation['msg']              = $msg;
 							$validation['data']['id']       = $log_id;
-							$validation['data']['cat_name'] = stripslashes( $cat_name );
+							$validation['data']['cat_name'] = $cat_name;
 							$validation['data']['privacy']  = $privacy;
 							$validation['data']['status']   = 'new';
 						} else { //new category insertion failed

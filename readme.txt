@@ -2,8 +2,8 @@
 Contributors: codeboxr, manchumahara
 Tags: bookmark,favorite,collection,user collection,user bookmark
 Requires at least: 5.9
-Tested up to: 7.1
-Stable tag: 2.0.10
+Tested up to: 7.2
+Stable tag: 2.0.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,11 @@ How to install the plugin and get it working.
 == Screenshots ==
 
 == Changelog ==
+= 2.0.11 =
+* [fixed] Fixed and improved data sanitization and escape
+* [updated] Pro Addon 2.0.11 released
+* [new] WordPress 7.2 compatible
+
 = 2.0.10 =
 * [new] New option in setting to open bookmark url in new tab
 * [update] Bookmark display related templates updated for bookmark open in new tab option

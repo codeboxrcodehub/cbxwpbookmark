@@ -85,6 +85,14 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                     <div class="content">
                         <div class="releases">
                             <div class="release">
+                                <h3>Version 2.0.11</h3>
+                                <ul>
+                                    <li class="fixed">Fixed and improved data sanitization and escape.</li>
+                                    <li class="updated">Pro Addon 2.0.11 released.</li>
+                                    <li class="new">WordPress 7.2 compatible.</li>
+                                </ul>
+                            </div>
+                            <div class="release">
                                 <h3>Version 2.0.10</h3>
                                 <ul>
                                     <li class="new">New option in setting to open bookmark url in new tab.</li>
@@ -99,15 +107,6 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                                     <li class="fixed">Frontend dashboard - Bookmark Manager listing id col removed.</li>
                                     <li class="fixed">Frontend dashboard - Bookmarks Overview Category stat sync with user data and settings.</li>
                                     <li class="updated">Pro Addon 2.0.9 released.</li>
-                                </ul>
-                            </div>
-                            <div class="release">
-                                <h3>Version 2.0.8</h3>
-                                <ul>
-                                    <li class="new">On user delete, bookmark delete added.</li>
-                                    <li class="new">[improved] bookmark unique constraint added.</li>
-                                    <li class="updated">Added better error handler while activating plugin.</li>
-                                    <li class="updated">Pro Addon 2.0.8 released.</li>
                                 </ul>
                             </div>
                         </div>
@@ -122,6 +121,13 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                     <div class="content">
                         <div class="releases">
                             <div class="release">
+                                <h3>Version 2.0.11</h3>
+                                <ul>
+                                    <li class="updated">Core plugin 2.0.11 released.</li>
+                                    <li class="new">WordPress 7.2 compatible.</li>
+                                </ul>
+                            </div>
+                            <div class="release">
                                 <h3>Version 2.0.10</h3>
                                 <ul>
                                     <li class="new">New option in setting to open bookmark url in new tab.</li>
@@ -136,15 +142,6 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                                     <li class="fixed">Frontend dashboard - Bookmark Manager listing id col removed.</li>
                                     <li class="fixed">Frontend dashboard - Bookmarks Overview Category stat sync with user data and settings.</li>
                                     <li class="updated">Pro Addon 2.0.9 released.</li>
-                                </ul>
-                            </div>
-                            <div class="release">
-                                <h3>Version 2.0.8</h3>
-                                <ul>
-                                    <li class="new">On user delete, bookmark delete added.</li>
-                                    <li class="new">[improved] bookmark unique constraint added.</li>
-                                    <li class="updated">Added better error handler while activating plugin.</li>
-                                    <li class="updated">Pro Addon 2.0.8 released.</li>
                                 </ul>
                             </div>
                         </div>
