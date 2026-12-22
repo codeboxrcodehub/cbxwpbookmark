@@ -85,6 +85,14 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                     <div class="content">
                         <div class="releases">
                             <div class="release">
+                                <h3>Version 2.0.12</h3>
+                                <ul>
+                                    <li class="updated">WPBakery widgets are updated and compatible with 9.0 or later.</li>
+                                    <li class="updated">Pro addon plugin 2.0.12 released.</li>
+                                    <li class="fixed">[improved] Improve escaping and fixed DOM-Based Cross-Site Scripting.</li>
+                                </ul>
+                            </div>
+                            <div class="release">
                                 <h3>Version 2.0.11</h3>
                                 <ul>
                                     <li class="fixed">Fixed and improved data sanitization and escape.</li>
@@ -100,15 +108,6 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                                     <li class="updated">Pro Addon 2.0.10 released.</li>
                                 </ul>
                             </div>
-                            <div class="release">
-                                <h3>Version 2.0.9</h3>
-                                <ul>
-                                    <li class="updated">Compatible with WordPress 7.1.</li>
-                                    <li class="fixed">Frontend dashboard - Bookmark Manager listing id col removed.</li>
-                                    <li class="fixed">Frontend dashboard - Bookmarks Overview Category stat sync with user data and settings.</li>
-                                    <li class="updated">Pro Addon 2.0.9 released.</li>
-                                </ul>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -121,6 +120,13 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                     <div class="content">
                         <div class="releases">
                             <div class="release">
+                                <h3>Version 2.0.12</h3>
+                                <ul>
+                                    <li class="updated">WPBakery widgets are updated and compatible with 9.0 or later.</li>
+                                    <li class="updated">Core plugin 2.0.12 released.</li>
+                                </ul>
+                            </div>
+                            <div class="release">
                                 <h3>Version 2.0.11</h3>
                                 <ul>
                                     <li class="updated">Core plugin 2.0.11 released.</li>
@@ -130,18 +136,8 @@ $doc_url    = CBXWPBookmarkHelper::url_utmy( 'https://codeboxr.com/doc/cbxwpbook
                             <div class="release">
                                 <h3>Version 2.0.10</h3>
                                 <ul>
-                                    <li class="new">New option in setting to open bookmark url in new tab.</li>
-                                    <li class="updated">Bookmark display related templates updated for bookmark open in new tab option.</li>
-                                    <li class="updated">Pro Addon 2.0.10 released.</li>
-                                </ul>
-                            </div>
-                            <div class="release">
-                                <h3>Version 2.0.9</h3>
-                                <ul>
-                                    <li class="updated">Compatible with WordPress 7.1.</li>
-                                    <li class="fixed">Frontend dashboard - Bookmark Manager listing id col removed.</li>
-                                    <li class="fixed">Frontend dashboard - Bookmarks Overview Category stat sync with user data and settings.</li>
-                                    <li class="updated">Pro Addon 2.0.9 released.</li>
+                                    <li class="updated">Bookmark open in new tab feature sync with core.</li>
+                                    <li class="updated">Core plugin 2.0.10 released.</li>
                                 </ul>
                             </div>
                         </div>

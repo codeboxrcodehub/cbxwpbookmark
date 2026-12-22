@@ -3,7 +3,7 @@ Contributors: codeboxr, manchumahara
 Tags: bookmark,favorite,collection,user collection,user bookmark
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 2.0.11
+Stable tag: 2.0.12
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,11 @@ How to install the plugin and get it working.
 == Screenshots ==
 
 == Changelog ==
+= 2.0.12 =
+* [updated] WPBakery widgets are updated and compatible with 9.0 or later
+* [updated] Pro addon plugin 2.0.12 released
+* [improved] Improve escaping and fixed DOM-Based Cross-Site Scripting
+
 = 2.0.11 =
 * [fixed] Fixed and improved data sanitization and escape
 * [updated] Pro Addon 2.0.11 released
@@ -190,7 +195,3 @@ How to install the plugin and get it working.
 * [improved] bookmark unique constraint added
 * [updated] Added better error handler while activating plugin
 * [updated] Pro Addon 2.0.8 released
-
-= 2.0.7 =
-* [improved] Improved accessibility
-* [updated] Pro Addon 2.0.7 released

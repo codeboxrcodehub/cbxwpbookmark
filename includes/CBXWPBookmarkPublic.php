@@ -166,11 +166,23 @@ class CBXWPBookmarkPublic {
 
 		$cats_by_user = apply_filters( 'cbxwpbookmark_user_cats_found', $cats_by_user, $user_id, $object_id, $object_type );
 
+
+
 		if ( $cats_by_user != null ) {
 
 			$message['code'] = 1;
 
 			$message['msg'] = esc_html__( 'Categories loaded', 'cbxwpbookmark' );
+
+
+
+			foreach ( $cats_by_user as $cat_index => $cat ) {
+				$cat['cat_name'] = esc_html( $cat['cat_name'] );
+				$cats_by_user[$cat_index] = $cat;
+			}
+
+
+
 			if ( $cats_by_user !== false ) {
 				$message['cats'] = wp_json_encode( $cats_by_user );
 			}
@@ -881,14 +893,16 @@ class CBXWPBookmarkPublic {
 				'user_id' => $user_id
 			], [ '%d', '%d' ] );
 
-			if ( $delete_category !== false ) {
+			$deleted = false !== $delete_category && $delete_category > 0;
+
+			if ( $deleted) {
 				//deleted successfully
 				$message['msg'] = 1;
 
 				do_action( 'cbxbookmark_category_deleted', $cat_id, $user_id );
 
 				//now delete any bookmark entry for that category
-				//$delete_bookmark = $wpdb->delete($bookmark_table, array('cat_id' => $cat_id, 'user_id' => $user_id), array('%d', '%d'));
+
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 				$bookmarks_by_category = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$bookmark_table} WHERE cat_id = %d", $cat_id ), ARRAY_A );
@@ -896,14 +910,6 @@ class CBXWPBookmarkPublic {
 				if ( $bookmarks_by_category != null ) {
 					foreach ( $bookmarks_by_category as $single_bookmark ) {
 						cbxwpbookmarks_delete_bookmark( $single_bookmark['id'], $single_bookmark['user_id'], $single_bookmark['object_id'], $single_bookmark['object_type'], $cat_id );
-						/*do_action( 'cbxbookmark_bookmark_removed_before', $single_bookmark['id'], $single_bookmark['user_id'], $single_bookmark['object_id'], $single_bookmark['object_type'] );
-
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-						$delete_status = $wpdb->query( $wpdb->prepare( "DELETE FROM $bookmark_table WHERE id=%d", intval( $single_bookmark['id'] ) ) );
-
-						if ( $delete_status !== false ) {
-							do_action( 'cbxbookmark_bookmark_removed', $single_bookmark['id'], $single_bookmark['user_id'], $single_bookmark['object_id'], $single_bookmark['object_type'] );
-						}*/
 					}
 				}
 
@@ -1125,22 +1131,6 @@ class CBXWPBookmarkPublic {
 				$data['msg'] = 1;
 			}
 
-			/*do_action( 'cbxbookmark_bookmark_removed_before', $bookmark_id, $user_id, $object_id, $object_type );
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$delete_bookmark = $wpdb->delete( $bookmark_table, [
-				'object_id' => $object_id,
-				'user_id'   => $user_id
-			], [ '%d', '%d' ] );
-
-			if ( $delete_bookmark !== false ) {
-				$data['msg'] = 0;
-
-				do_action( 'cbxbookmark_bookmark_removed', $bookmark_id, $user_id, $object_id, $object_type );
-			} else {
-
-				$data['msg'] = 1;
-			}*/
 		} else {
 			$data['msg'] = esc_html__( 'No data available', 'cbxwpbookmark' );
 		}

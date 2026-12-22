@@ -17,12 +17,12 @@ class ComposerStaticInitd1038caf1c0b6c0533316bb9100dbe1c
     );
 
     public static $prefixLengthsPsr4 = array (
-        'S' => 
+        'S' =>
         array (
             'Symfony\\Polyfill\\Php80\\' => 23,
             'Symfony\\Polyfill\\Mbstring\\' => 26,
         ),
-        'C' => 
+        'C' =>
         array (
             'CBXWPBookmark\\' => 14,
             'CBXWPBookmarkScoped\\voku\\' => 25,
@@ -46,85 +46,85 @@ class ComposerStaticInitd1038caf1c0b6c0533316bb9100dbe1c
     );
 
     public static $prefixDirsPsr4 = array (
-        'Symfony\\Polyfill\\Php80\\' => 
+        'Symfony\\Polyfill\\Php80\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
         ),
-        'Symfony\\Polyfill\\Mbstring\\' => 
+        'Symfony\\Polyfill\\Mbstring\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
         ),
-        'CBXWPBookmark\\' => 
+        'CBXWPBookmark\\' =>
         array (
             0 => __DIR__ . '/../..' . '/includes',
         ),
-        'CBXWPBookmarkScoped\\voku\\' => 
+        'CBXWPBookmarkScoped\\voku\\' =>
         array (
             0 => __DIR__ . '/..' . '/voku/portable-ascii/src/voku',
         ),
-        'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\' => 
+        'CBXWPBookmarkScoped\\enshrined\\svgSanitize\\' =>
         array (
             0 => __DIR__ . '/..' . '/enshrined/svg-sanitize/src',
         ),
-        'CBXWPBookmarkScoped\\Symfony\\Component\\CssSelector\\' => 
+        'CBXWPBookmarkScoped\\Symfony\\Component\\CssSelector\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/css-selector',
         ),
-        'CBXWPBookmarkScoped\\Sabberworm\\CSS\\' => 
+        'CBXWPBookmarkScoped\\Sabberworm\\CSS\\' =>
         array (
             0 => __DIR__ . '/..' . '/sabberworm/php-css-parser/src',
         ),
-        'CBXWPBookmarkScoped\\Rakit\\Validation\\' => 
+        'CBXWPBookmarkScoped\\Rakit\\Validation\\' =>
         array (
             0 => __DIR__ . '/..' . '/rakit/validation/src',
         ),
-        'CBXWPBookmarkScoped\\Psr\\SimpleCache\\' => 
+        'CBXWPBookmarkScoped\\Psr\\SimpleCache\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/simple-cache/src',
         ),
-        'CBXWPBookmarkScoped\\Psr\\Container\\' => 
+        'CBXWPBookmarkScoped\\Psr\\Container\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/container/src',
         ),
-        'CBXWPBookmarkScoped\\Psr\\Clock\\' => 
+        'CBXWPBookmarkScoped\\Psr\\Clock\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/clock/src',
         ),
-        'CBXWPBookmarkScoped\\Pelago\\Emogrifier\\' => 
+        'CBXWPBookmarkScoped\\Pelago\\Emogrifier\\' =>
         array (
             0 => __DIR__ . '/..' . '/pelago/emogrifier/src',
         ),
-        'CBXWPBookmarkScoped\\Illuminate\\Support\\' => 
+        'CBXWPBookmarkScoped\\Illuminate\\Support\\' =>
         array (
-            0 => __DIR__ . '/..' . '/illuminate/collections',
-            1 => __DIR__ . '/..' . '/illuminate/macroable',
-            2 => __DIR__ . '/..' . '/illuminate/support',
+            0 => __DIR__ . '/..' . '/illuminate/support',
+            1 => __DIR__ . '/..' . '/illuminate/collections',
+            2 => __DIR__ . '/..' . '/illuminate/macroable',
         ),
-        'CBXWPBookmarkScoped\\Illuminate\\Pagination\\' => 
+        'CBXWPBookmarkScoped\\Illuminate\\Pagination\\' =>
         array (
             0 => __DIR__ . '/..' . '/illuminate/pagination',
         ),
-        'CBXWPBookmarkScoped\\Illuminate\\Database\\' => 
+        'CBXWPBookmarkScoped\\Illuminate\\Database\\' =>
         array (
             0 => __DIR__ . '/..' . '/illuminate/database',
         ),
-        'CBXWPBookmarkScoped\\Illuminate\\Contracts\\' => 
+        'CBXWPBookmarkScoped\\Illuminate\\Contracts\\' =>
         array (
             0 => __DIR__ . '/..' . '/illuminate/contracts',
         ),
-        'CBXWPBookmarkScoped\\Illuminate\\Container\\' => 
+        'CBXWPBookmarkScoped\\Illuminate\\Container\\' =>
         array (
             0 => __DIR__ . '/..' . '/illuminate/container',
         ),
-        'CBXWPBookmarkScoped\\Doctrine\\Inflector\\' => 
+        'CBXWPBookmarkScoped\\Doctrine\\Inflector\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/inflector/src',
         ),
-        'CBXWPBookmarkScoped\\Carbon\\Doctrine\\' => 
+        'CBXWPBookmarkScoped\\Carbon\\Doctrine\\' =>
         array (
             0 => __DIR__ . '/..' . '/carbonphp/carbon-doctrine-types/src/Carbon/Doctrine',
         ),
-        'CBXWPBookmarkScoped\\Carbon\\' => 
+        'CBXWPBookmarkScoped\\Carbon\\' =>
         array (
             0 => __DIR__ . '/..' . '/nesbot/carbon/src/Carbon',
         ),

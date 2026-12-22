@@ -1,4 +1,9 @@
 == Changelog ==
+= 2.0.12 =
+* [updated] WPBakery widgets are updated and compatible with 9.0 or later
+* [updated] Pro addon plugin 2.0.12 released
+* [improved] Improve escaping and fixed DOM-Based Cross-Site Scripting
+
 = 2.0.11 =
 * [fixed] Fixed and improved data sanitization and escape
 * [updated] Pro Addon 2.0.11 released

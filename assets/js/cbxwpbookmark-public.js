@@ -3,7 +3,7 @@
 
     function cbxwpbookmark_copyStringToClipboard(str) {
         // Create new element
-        var el   = document.createElement('textarea');
+        var el = document.createElement('textarea');
         // Set value (string to be copied)
         el.value = str;
         // Set non-editable to avoid focus and move outside of view
@@ -18,22 +18,27 @@
         document.body.removeChild(el);
     }
 
-    function cbxwpbookmark_stripslashes(str) {
-        // +   original by: Kevin van Zonneveld (http://kevin.vanzonneveld.net)
-        // +   improved by: Ates Goral (http://magnetiq.com)
-        // +      fixed by: Mick@el
-        // +   improved by: marrtins
-        // +   bugfixed by: Onno Marsman
-        // +   improved by: rezna
-        // +   input by: Rick Waldron
-        // +   reimplemented by: Brett Zamir (http://brett-zamir.me)
-        // +   input by: Brant Messenger (http://www.brantmessenger.com/)
-        // +   bugfixed by: Brett Zamir (http://brett-zamir.me)
-        // *     example 1: stripslashes('Kevin\'s code');
-        // *     returns 1: "Kevin's code"
-        // *     example 2: stripslashes('Kevin\\\'s code');
-        // *     returns 2: "Kevin\'s code"
-        return (str + '').replace(/\\(.?)/g, function (s, n1) {
+    function cbxwpbookmark_wp_unslash(value) {
+        if (typeof value === 'string') {
+            return value.replace(/\\(.)/gs, '$1');
+        }
+
+        if (Array.isArray(value)) {
+            return value.map(cbxwpbookmark_wp_unslash);
+        }
+
+        if (value !== null && typeof value === 'object') {
+            return Object.fromEntries(
+                Object.entries(value).map(([key, val]) => [
+                    key,
+                    cbxwpbookmark_wp_unslash(val)
+                ])
+            );
+        }
+
+        return value;
+
+        /*return (str + '').replace(/\\(.?)/g, function (s, n1) {
             switch (n1) {
                 case '\\':
                     return '\\';
@@ -44,12 +49,56 @@
                 default:
                     return n1;
             }
-        });
+        });*/
+    }
+
+    /**
+     * Convert a value to a PHP-like string for supported scalar values.
+     *
+     * @param {*} value
+     * @returns {string}
+     */
+    function cbxwpbookmark_to_string(value) {
+        if (value === null || typeof value === 'undefined') {
+            return '';
+        }
+
+        if (typeof value === 'boolean') {
+            return value ? '1' : '';
+        }
+
+        return String(value);
+    }
+
+    /**
+     * WordPress-like HTML escaping.
+     *
+     * @param {*} value
+     * @returns {string}
+     */
+    function cbxwpbookmark_esc_html(value) {
+        return cbxwpbookmark_to_string(value)
+            .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
+            .replace(/&(?!(?:#\d+|#x[\da-f]+|[a-z][\da-z]+);)/gi, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * WordPress-like attribute escaping.
+     *
+     * @param {*} value
+     * @returns {string}
+     */
+    function cbxwpbookmark_esc_attr(value) {
+        return cbxwpbookmark_esc_html(value);
     }
 
     $(document).ready(function () {
 
-        var ajaxurl     = cbxwpbookmark.ajaxurl;
+        var ajaxurl = cbxwpbookmark.ajaxurl;
         var awn_options = {
             labels: {
                 tip: cbxwpbookmark.awn_options.tip,
@@ -129,7 +178,7 @@
 
             CBXWPBookmarkEvents_do_action('cbxwpbookmark_trigger_user', $bookmark_btn, $bookmark_panel);
 
-            var $object_id   = $bookmark_btn.data('object_id'); //post id
+            var $object_id = $bookmark_btn.data('object_id'); //post id
             var $object_type = $bookmark_btn.data('type'); //post type
 
             //user category or global category mode
@@ -138,11 +187,11 @@
 
                 CBXWPBookmarkEvents_do_action('cbxwpbookmark_trigger_cats_pre', $bookmark_btn, $bookmark_panel);
 
-                var $cat_add_form  = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+                var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
                 var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
                 var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
                 var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-                var $toolbar       = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+                var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
                 $bookmark_panel.find('.cbxlbjs-searchbar').val('');
                 $bookmark_panel.find('.cbxwpbkmark-field-cat').val('').removeClass('error');
@@ -201,8 +250,8 @@
                             //categories found
                             $bookmark_panel.find('.cbxwpbkmarkloading').hide();
 
-                            var cats             = $.parseJSON(response.cats);
-                            var $bookmark_count  = Number(response.bookmark_count);
+                            var cats = $.parseJSON(response.cats);
+                            var $bookmark_count = Number(response.bookmark_count);
                             var $bookmark_byuser = Number(response.bookmark_byuser);
 
                             if ($bookmark_byuser > 0) {
@@ -214,15 +263,15 @@
                             //update bookmark count
                             $bookmark_btn.find('.cbxwpbkmarktrig-count').html($bookmark_count);
 
-                            var $cat_options_add  = '';
+                            var $cat_options_add = '';
                             var $cat_options_edit = '';
 
                             cbxwpbookmark.user_current_cat_count = cats.length;
-                            cbxwpbookmark.user_current_cats      = cats;
+                            cbxwpbookmark.user_current_cats = cats;
 
                             $.each(cats, function (key, val) {
-                                $cat_options_add += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
-                                $cat_options_edit += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                                $cat_options_add += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_esc_html(cats[key].cat_name) + '</span></li>';
+                                $cat_options_edit += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_esc_html(cats[key].cat_name) + '</span></li>';
                             });
 
                             $cat_book_list.find('.cbxwpbkmarklist').html($cat_options_add);
@@ -256,8 +305,7 @@
 
                     });
                 });
-            }
-            else {
+            } else {
                 CBXWPBookmarkEvents_do_action('cbxwpbookmark_trigger_nocats_pre', $bookmark_btn, $bookmark_panel);
 
                 //no category or single click mode
@@ -269,10 +317,10 @@
                 //$bookmark_btn.addClass('cbxwpbkmarktrig-busy');
                 $bookmark_btn.addClass('running');
 
-                var $bookmark_label   = $bookmark_btn.data('bookmark-label');
+                var $bookmark_label = $bookmark_btn.data('bookmark-label');
                 var $bookmarked_label = $bookmark_btn.data('bookmarked-label');
-                var $show_count       = Number($bookmark_btn.data('show-count'));
-                var $display_label    = Number($bookmark_btn.data('display-label'));
+                var $show_count = Number($bookmark_btn.data('show-count'));
+                var $display_label = Number($bookmark_btn.data('display-label'));
 
                 CBXWPBookmarkEvents_do_action('cbxwpbookmark_trigger_nocats_bk_click', $bookmark_btn, $bookmark_panel, $object_id, $object_type, 0);//last param category id
 
@@ -288,7 +336,7 @@
                 $.post(ajaxurl, bookmarkData, function (response) {
                     response = $.parseJSON(response);
 
-                    var $bookmark_count  = Number(response.bookmark_count);
+                    var $bookmark_count = Number(response.bookmark_count);
                     var $bookmark_byuser = Number(response.bookmark_byuser);
 
                     $bookmark_btn.data('busy', 0);
@@ -349,11 +397,11 @@
             var $this = $(this);
 
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             if ((cbxwpbookmark.max_cat_limit > 0) && (cbxwpbookmark.user_current_cat_count >= cbxwpbookmark.max_cat_limit)) {
                 //$this.hide();
@@ -388,16 +436,16 @@
         $(document.body).on('click', '.cbxwpbkmark-toolbar-editcat', function (event) {
             event.preventDefault();
 
-            var $this        = $(this);
-            var $object_id   = $this.data('object_id'); //post id
+            var $this = $(this);
+            var $object_id = $this.data('object_id'); //post id
             var $object_type = $this.data('type'); //post type
 
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             $cat_add_form.hide();
             $cat_edit_form.hide();
@@ -430,16 +478,16 @@
 
                     var cats = $.parseJSON(response.cats);
 
-                    var $cat_options_add  = '';
+                    var $cat_options_add = '';
                     var $cat_options_edit = '';
 
                     cbxwpbookmark.user_current_cat_count = cats.length;
-                    cbxwpbookmark.user_current_cats      = cats;
+                    cbxwpbookmark.user_current_cats = cats;
 
                     $.each(cats, function (key, val) {
-                        $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                        $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_esc_html(cats[key].cat_name) + '</span></li>';
 
-                        $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                        $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_esc_html(cats[key].cat_name) + '</span></li>';
 
                     });
 
@@ -475,16 +523,16 @@
         $(document.body).on('click', '.cbxwpbkmark-toolbar-listcat', function (event) {
             event.preventDefault();
 
-            var $this        = $(this);
-            var $object_id   = $this.data('object_id'); //post id
+            var $this = $(this);
+            var $object_id = $this.data('object_id'); //post id
             var $object_type = $this.data('type'); //post type
 
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             $cat_add_form.hide();
             $cat_edit_form.hide();
@@ -516,16 +564,16 @@
 
                     var cats = $.parseJSON(response.cats);
 
-                    var $cat_options_add  = '';
+                    var $cat_options_add = '';
                     var $cat_options_edit = '';
 
                     cbxwpbookmark.user_current_cat_count = cats.length;
-                    cbxwpbookmark.user_current_cats      = cats;
+                    cbxwpbookmark.user_current_cats = cats;
 
                     $.each(cats, function (key, val) {
-                        $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                        $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_esc_html(cats[key].cat_name) + '</span></li>';
 
-                        $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                        $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_esc_attr(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_esc_html(cats[key].cat_name) + '</span></li>';
 
                     });
 
@@ -562,7 +610,7 @@
             //event.preventDefault();
             if (event.which === 13) {
                 //$('form#login').submit();
-                var $this           = $(this);
+                var $this = $(this);
                 var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
 
                 $bookmark_panel.find('.cbxwpbkmark-field-create-submit').trigger('click');
@@ -581,11 +629,11 @@
             if ($busy === 1) return;
 
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             if ((cbxwpbookmark.max_cat_limit > 0) && (cbxwpbookmark.user_current_cat_count >= cbxwpbookmark.max_cat_limit)) {
                 $cat_add_form.hide();
@@ -596,15 +644,15 @@
                 return;
             }
 
-            var $object_id     = $bookmark_panel.data('object_id');
-            var $object_type   = $bookmark_panel.data('type');
-            var $cat_field     = $cat_add_form.find('.cbxwpbkmark-field-cat');
+            var $object_id = $bookmark_panel.data('object_id');
+            var $object_type = $bookmark_panel.data('type');
+            var $cat_field = $cat_add_form.find('.cbxwpbkmark-field-cat');
             var $privacy_field = $cat_add_form.find('.cbxwpbkmark-field-privacy');
-            var $catid_field   = $cat_add_form.find('.cbxwpbkmark-field-catid');
+            var $catid_field = $cat_add_form.find('.cbxwpbkmark-field-catid');
 
-            var $cat_name = $cat_field.val();
-            var $privacy  = Number($privacy_field.val());
-            var $cat_id   = Number($catid_field.val());
+            var $cat_name = cbxwpbookmark_wp_unslash($cat_field.val());
+            var $privacy = Number($privacy_field.val());
+            var $cat_id = Number($catid_field.val());
 
             $cat_field.removeClass('error');
             $cat_add_form.find('.cbxwpbkmark-form-note').hide().removeClass('cbxwpbkmark-form-note-success').text('');
@@ -645,17 +693,17 @@
 
                         $catid_field.val(response.cat_id);
 
-                        var cats                             = $.parseJSON(response.cats);
+                        var cats = $.parseJSON(response.cats);
                         cbxwpbookmark.user_current_cat_count = cats.length;
-                        cbxwpbookmark.user_current_cats      = cats;
+                        cbxwpbookmark.user_current_cats = cats;
 
-                        var $cat_options_add  = '';
+                        var $cat_options_add = '';
                         var $cat_options_edit = '';
 
                         $.each(cats, function (key, val) {
-                            $cat_options_add += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                            $cat_options_add += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '</span></li>';
 
-                            $cat_options_edit += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                            $cat_options_edit += '<li class="cbxlbjs-item" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '</span></li>';
                         });
 
                         $bookmark_panel.find('.cbxwpbkmarklist').show();
@@ -700,7 +748,7 @@
             //event.preventDefault();
             if (event.which === 13) {
                 //$('form#login').submit();
-                var $this           = $(this);
+                var $this = $(this);
                 var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
 
                 $bookmark_panel.find('.cbxwpbkmark-field-update-submit').trigger('click');
@@ -719,21 +767,21 @@
             if ($busy === 1) return;
 
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
-            var $object_id     = Number($bookmark_panel.data('object_id'));
-            var $object_type   = $bookmark_panel.data('type');
-            var $cat_field     = $cat_edit_form.find('.cbxwpbkmark-field-cat');
+            var $object_id = Number($bookmark_panel.data('object_id'));
+            var $object_type = $bookmark_panel.data('type');
+            var $cat_field = $cat_edit_form.find('.cbxwpbkmark-field-cat');
             var $privacy_field = $cat_edit_form.find('.cbxwpbkmark-field-privacy');
-            var $catid_field   = $cat_edit_form.find('.cbxwpbkmark-field-catid');
+            var $catid_field = $cat_edit_form.find('.cbxwpbkmark-field-catid');
 
             var $cat_name = $cat_field.val();
-            var $privacy  = Number($privacy_field.val());
-            var $cat_id   = Number($catid_field.val());
+            var $privacy = Number($privacy_field.val());
+            var $cat_id = Number($catid_field.val());
 
             $cat_field.removeClass('error');
             $cat_edit_form.find('.cbxwpbkmark-form-note').hide().removeClass('cbxwpbkmark-form-note-success').text('');
@@ -765,17 +813,17 @@
                     response = $.parseJSON(response);
 
                     if (response.code === 1) {
-                        var cats                             = $.parseJSON(response.cats);
+                        var cats = $.parseJSON(response.cats);
                         cbxwpbookmark.user_current_cat_count = cats.length;
-                        cbxwpbookmark.user_current_cats      = cats;
+                        cbxwpbookmark.user_current_cats = cats;
 
-                        var $cat_options_add  = '';
+                        var $cat_options_add = '';
                         var $cat_options_edit = '';
 
                         $.each(cats, function (key, val) {
-                            $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                            $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '</span></li>';
 
-                            $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                            $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '</span></li>';
                         });
 
                         $bookmark_panel.find('.cbxwpbkmarklist').show();
@@ -810,14 +858,14 @@
         $(document.body).on('click', '.cbxwpbkmark-field-create-close', function (event) {
             event.preventDefault();
 
-            var $this           = $(this);
+            var $this = $(this);
             //var $parent = $this.closest('.cbxwpbkmark-toolbar');
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             //cbxwpbkmark-field-wrap
             $cat_add_form.hide();
@@ -848,13 +896,13 @@
         $(document.body).on('click', '.cbxwpbkmark-field-update-close', function (event) {
             event.preventDefault();
 
-            var $this           = $(this);
+            var $this = $(this);
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             //$bookmark_panel.find('.cbxwpbkmark_cat_book_list').hide();
 
@@ -870,17 +918,17 @@
             event.preventDefault();
 
 
-            var $this           = $(this);
+            var $this = $(this);
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
-            var $cat_name    = $cat_edit_form.find('.cbxwpbkmark-field-cat');
-            var $cat         = $cat_edit_form.find('.cbxwpbkmark-field-catid');
-            var $object_id   = Number($bookmark_panel.data('object_id'));
+            var $cat_name = $cat_edit_form.find('.cbxwpbkmark-field-cat');
+            var $cat = $cat_edit_form.find('.cbxwpbkmark-field-catid');
+            var $object_id = Number($bookmark_panel.data('object_id'));
             var $object_type = $bookmark_panel.data('type');
 
             var $cat_id = $cat.val();
@@ -917,17 +965,17 @@
                             $cat_name.val(''); //reset category name field
                             $cat.val(''); //reset hidden category id field
 
-                            var cats                             = $.parseJSON(response.cats);
+                            var cats = $.parseJSON(response.cats);
                             cbxwpbookmark.user_current_cat_count = cats.length;
-                            cbxwpbookmark.user_current_cats      = cats;
+                            cbxwpbookmark.user_current_cats = cats;
 
-                            var $cat_options_add  = '';
+                            var $cat_options_add = '';
                             var $cat_options_edit = '';
 
                             $.each(cats, function (key, val) {
-                                $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                                $cat_options_add += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '</span></li>';
 
-                                $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_stripslashes(cats[key].cat_name) + '</span></li>';
+                                $cat_options_edit += '<li class="cbxlbjs-item" data-catname="' + cats[key].cat_name + '" data-privacy="' + cats[key].privacy + '" data-incat="' + cats[key].incat + '"  data-value="' + cats[key].id + '"><span title="' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '" class="cbxlbjs-item-name">' + cbxwpbookmark_wp_unslash(cats[key].cat_name) + '</span></li>';
                             });
 
                             $bookmark_panel.find('.cbxwpbkmarklist-nocatfound').remove();
@@ -970,28 +1018,28 @@
         //adding click event on the list - bookmark list
         $(document.body).on('click', '.cbxwpbkmark_cat_book_list .cbxlbjs-item', function (e) {
 
-            var $item           = $(this);
+            var $item = $(this);
             var $bookmark_panel = $item.closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
             $bookmark_panel.find('.cbxwpbkmarkloading').show();
 
             var $bookmark_panel_parent = $bookmark_panel.closest('.cbxwpbkmarkwrap');
-            var $bookmark_btn          = $bookmark_panel_parent.find('.cbxwpbkmarktrig');
+            var $bookmark_btn = $bookmark_panel_parent.find('.cbxwpbkmarktrig');
 
-            var $object_id   = $bookmark_panel.data('object_id');
+            var $object_id = $bookmark_panel.data('object_id');
             var $object_type = $bookmark_panel.data('type'); //object type
 
             var $cat_id = $item.attr('data-value');
 
-            var $bookmark_label   = $bookmark_btn.data('bookmark-label');
+            var $bookmark_label = $bookmark_btn.data('bookmark-label');
             var $bookmarked_label = $bookmark_btn.data('bookmarked-label');
-            var $show_count       = Number($bookmark_btn.data('show-count'));
-            var $display_label    = Number($bookmark_btn.data('display-label'));
+            var $show_count = Number($bookmark_btn.data('show-count'));
+            var $display_label = Number($bookmark_btn.data('display-label'));
 
 
             CBXWPBookmarkEvents_do_action('cbxwpbookmark_trigger_cats_bk_click', $bookmark_btn, $bookmark_panel, $object_id, $object_type, $cat_id);//last param category id
@@ -1010,8 +1058,8 @@
 
             $.post(ajaxurl, bookmarkData, function (response) {
 
-                response             = $.parseJSON(response);
-                var $bookmark_count  = Number(response.bookmark_count);
+                response = $.parseJSON(response);
+                var $bookmark_count = Number(response.bookmark_count);
                 var $bookmark_byuser = Number(response.bookmark_byuser);
 
 
@@ -1062,20 +1110,20 @@
 
         //adding click event on the list - bookmark  edit list
         $(document.body).on('click', '.cbxwpbkmark_cat_edit_list .cbxlbjs-item', function (e) {
-            var $this           = $(this);
+            var $this = $(this);
             var $bookmark_panel = $(this).closest('.cbxwpbkmarklistwrap');
-            var $cat_add_form   = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
-            var $cat_edit_form  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
-            var $cat_book_list  = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
-            var $cat_edit_list  = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
-            var $toolbar        = $bookmark_panel.find('.cbxwpbkmark-toolbar');
+            var $cat_add_form = $bookmark_panel.find('.cbxwpbkmark_cat_add_form');
+            var $cat_edit_form = $bookmark_panel.find('.cbxwpbkmark_cat_edit_form');
+            var $cat_book_list = $bookmark_panel.find('.cbxwpbkmark_cat_book_list');
+            var $cat_edit_list = $bookmark_panel.find('.cbxwpbkmark_cat_edit_list');
+            var $toolbar = $bookmark_panel.find('.cbxwpbkmark-toolbar');
 
-            var $object_id   = $bookmark_panel.data('object_id');
+            var $object_id = $bookmark_panel.data('object_id');
             var $object_type = $bookmark_panel.data('type'); //object type
 
-            var $cat_id      = Number($this.attr('data-value'));
+            var $cat_id = Number($this.attr('data-value'));
             var $cat_privacy = Number($this.attr('data-privacy'));
-            var $cat_name    = $this.attr('data-catname');
+            var $cat_name = $this.attr('data-catname');
 
             $cat_edit_list.hide();
             $cat_edit_form.show();
@@ -1091,14 +1139,14 @@
         $(document.body).on('click', '.cbxwpbkmarklist-nocatfoundtrig', function (event) {
             event.preventDefault();
 
-            var $this           = $(this);
+            var $this = $(this);
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
             $bookmark_panel.find('.cbxwpbkmark-toolbar-newcat').trigger('click');
         });//end: on click on nocategory found
 
         //on click on close icon disable the bookmark popup
         $(document.body).on('click', '.cbxwpbkmarktrig_close', function (event) {
-            var $this           = $(this);
+            var $this = $(this);
             var $bookmark_panel = $this.closest('.cbxwpbkmarklistwrap');
 
             $bookmark_panel.fadeOut();
@@ -1111,7 +1159,7 @@
             event.stopPropagation();
             event.preventDefault();
 
-            var $this           = $(this);
+            var $this = $(this);
             var $bookmark_panel = $this.closest('.cbxwpbkmarkguestwrap');
             $bookmark_panel.fadeOut();
 
@@ -1134,7 +1182,7 @@
         //category search using fuzzy logic
         $(document.body).on('keyup', '.cbxlbjs-searchbar', function (event) {
             var $this = $(this);
-            var val   = $this.val();
+            var val = $this.val();
 
             var catlistholder = $this.closest('.cbxlbjs-searchbar-wrapper').next('.cbxwpbkmarklist');
 
@@ -1172,10 +1220,10 @@
         $('.cbxbookmark-category-list').on('click', '.cbxbookmark-delete-btn', function (event) {
             event.preventDefault();
 
-            var $this         = $(this);
-            var $this_item    = $this.closest('li');
+            var $this = $(this);
+            var $this_item = $this.closest('li');
             var $this_wrapper = $this_item.closest('ul');
-            var $id           = $this.data('id');
+            var $id = $this.data('id');
             //var $object_id 		= Number($this.data('object_id'));
             //var $object_type 	= $this.data('object_type');
 
@@ -1248,7 +1296,7 @@
             //event.preventDefault();
             if (event.which === 13) {
                 //$('form#login').submit();
-                var $this   = $(this);
+                var $this = $(this);
                 var $parent = $this.closest('#cbxbookmark-category-list-create-wrap');
 
                 $parent.find('.cbxbookmark-cat-save').trigger('click');
@@ -1263,7 +1311,7 @@
             //event.preventDefault();
             if (event.which === 13) {
                 //$('form#login').submit();
-                var $this   = $(this);
+                var $this = $(this);
                 var $parent = $this.closest('li.cbxbookmark-category-list-item');
 
                 $parent.find('.cbxbookmark-cat-save').trigger('click');
@@ -1331,7 +1379,7 @@
             //var $parent = $(this).closest('.cbxbookmark-mycat-item');
             var $parent = $this.closest('.cbxbookmark-category-list-item');
 
-            var $catid   = $parent.data('id');
+            var $catid = $parent.data('id');
             var $catname = $parent.data('name');
             var $privacy = $parent.data('privacy');
 
@@ -1384,11 +1432,11 @@
             event.preventDefault();
 
             var $postdelete = $(this);
-            var $wrapper    = $postdelete.closest('div.cbxwpbookmark-mylist-wrap');
+            var $wrapper = $postdelete.closest('div.cbxwpbookmark-mylist-wrap');
 
-            var $object_id   = $postdelete.data('object_id');
+            var $object_id = $postdelete.data('object_id');
             var $bookmark_id = $postdelete.data('bookmark_id');
-            var $busy        = parseInt($postdelete.data('busy'));
+            var $busy = parseInt($postdelete.data('busy'));
 
             var data = {
                 'action': 'cbx_delete_bookmark_post',
@@ -1460,17 +1508,17 @@
 
             //$wrapper.find('.cbxwpbm_ajax_icon').show();
 
-            var limit  = _this.data('limit');
+            var limit = _this.data('limit');
             var offset = _this.data('offset');
-            var catid  = _this.data('catid');
-            var type   = _this.data('type');
+            var catid = _this.data('catid');
+            var type = _this.data('type');
 
-            var order   = _this.data('order');
+            var order = _this.data('order');
             var orderby = _this.data('orderby');
-            var userid  = _this.data('userid');
+            var userid = _this.data('userid');
 
-            var totalpage   = _this.data('totalpage');
-            var currpage    = _this.data('currpage');
+            var totalpage = _this.data('totalpage');
+            var currpage = _this.data('currpage');
             var allowdelete = _this.data('allowdelete');
 
             if (currpage + 1 >= totalpage) {
@@ -1523,15 +1571,15 @@
         $('.cbxbookmark-category-list-item-expand').on('click', '.cbxlbjs-item-widget', function (e) {
             e.preventDefault();
 
-            var $this      = $(this);
-            var $parent    = $this.closest('.cbxbookmark-category-list-item-expand');
-            var $cat_id    = Number($parent.data('id'));
+            var $this = $(this);
+            var $parent = $this.closest('.cbxbookmark-category-list-item-expand');
+            var $cat_id = Number($parent.data('id'));
             var $cat_total = Number($parent.data('total'));
             var $processed = Number($parent.data('processed'));
-            var $privacy   = Number($parent.data('privacy'));
-            var $userid    = Number($parent.data('userid'));
+            var $privacy = Number($parent.data('privacy'));
+            var $userid = Number($parent.data('userid'));
             var $totalpage = Number($parent.data('totalpage'));
-            var $page      = Number($parent.data('page'));
+            var $page = Number($parent.data('page'));
 
             if ($totalpage > 0) {
                 if ($processed === 0) {
@@ -1556,7 +1604,7 @@
 
                         if (Number(response.code)) {
                             $parent.data('processed', 1);
-                            var output    = $.parseJSON(response.output);
+                            var output = $.parseJSON(response.output);
                             var show_more = Number(response.show_more);
 
                             if (show_more) {
@@ -1590,14 +1638,14 @@
             var $this = $(this);
 
 
-            var $cat_id    = Number($this.data('cat_id'));
+            var $cat_id = Number($this.data('cat_id'));
             var $cat_total = Number($this.data('cat_total'));
-            var $privacy   = Number($this.data('privacy'));
-            var $userid    = Number($this.data('userid'));
+            var $privacy = Number($this.data('privacy'));
+            var $userid = Number($this.data('userid'));
             var $totalpage = Number($this.data('totalpage'));
-            var $page      = Number($this.data('page')); //current page
-            var $busy      = Number($this.data('busy'));
-            var $parent    = $this.prev('.cbxbookmark-category-list-item-sublist');
+            var $page = Number($this.data('page')); //current page
+            var $busy = Number($this.data('busy'));
+            var $parent = $this.prev('.cbxbookmark-category-list-item-sublist');
 
             if ($busy === 0) {
                 $this.data('busy', 1);
@@ -1623,7 +1671,7 @@
 
                     if (Number(response.code)) {
                         $parent.data('processed', 1);
-                        var output    = $.parseJSON(response.output);
+                        var output = $.parseJSON(response.output);
                         var show_more = Number(response.show_more);
 
                         if (show_more) {
@@ -1643,9 +1691,9 @@
         $('#cbxbookmark-category-list-create-wrap').on('click', '.cbxbookmark-category-list-create', function (e) {
             e.preventDefault();
 
-            var $this   = $(this);
+            var $this = $(this);
             var $parent = $this.closest('#cbxbookmark-category-list-create-wrap');
-            var $form   = $parent.find('.cbxbookmark-category-list-create-form');
+            var $form = $parent.find('.cbxbookmark-category-list-create-form');
 
             $form.toggle();
         });
@@ -1654,8 +1702,8 @@
         $('#cbxbookmark-category-list-create-wrap').on('click', '.cbxbookmark-cat-close', function (event) {
             event.preventDefault();
 
-            var $this         = $(this);
-            var $parent       = $this.closest('#cbxbookmark-category-list-create-wrap');
+            var $this = $(this);
+            var $parent = $this.closest('#cbxbookmark-category-list-create-wrap');
             var $cat_add_form = $parent.find('.cbxbookmark-category-list-create-form');
             $cat_add_form.toggle();
         });
@@ -1669,16 +1717,16 @@
             if ($busy == 1) return;
 
 
-            var $parent        = $this.closest('#cbxbookmark-category-list-create-wrap');
-            var $cat_add_form  = $parent.find('.cbxbookmark-category-list-create-form');
+            var $parent = $this.closest('#cbxbookmark-category-list-create-wrap');
+            var $cat_add_form = $parent.find('.cbxbookmark-category-list-create-form');
             var $category_list = $parent.next('.cbxbookmark-category-list');
 
-            var $cat_field     = $cat_add_form.find('.cbxbmedit-catname');
+            var $cat_field = $cat_add_form.find('.cbxbmedit-catname');
             var $privacy_field = $cat_add_form.find('.cbxbmedit-privacy');
             //var $catid_field   = $cat_add_form.find('.cbxwpbkmark-field-catid');
 
             var $cat_name = $cat_field.val();
-            var $privacy  = Number($privacy_field.val());
+            var $privacy = Number($privacy_field.val());
 
             if ($cat_name !== '') {
                 $cat_field.removeClass('cbxbmedit-catname-error');
@@ -1791,10 +1839,10 @@
 
             var $this = $(this);
 
-            var $share_url    = $this.attr('href');
+            var $share_url = $this.attr('href');
             var shareurl_html = cbxwpbookmark.shareurl_html;
-            shareurl_html     = shareurl_html.replace(/##share_url##/g, $share_url);
-            shareurl_html     = shareurl_html.replace(/##share_url##/g, $share_url);
+            shareurl_html = shareurl_html.replace(/##share_url##/g, $share_url);
+            shareurl_html = shareurl_html.replace(/##share_url##/g, $share_url);
 
             new AWN().modal(
                 shareurl_html,
@@ -1809,7 +1857,7 @@
             e.preventDefault();
 
             var $this = $(this);
-            var $url  = $this.data('url');
+            var $url = $this.data('url');
             $this.prop('disabled', true);
 
             cbxwpbookmark_copyStringToClipboard($url);

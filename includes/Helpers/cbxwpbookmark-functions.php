@@ -556,7 +556,8 @@ if ( ! function_exists( 'cbxwpbookmarks_delete_bookmark_by_type_and_object_id' )
 					],
 					[ '%d', '%s' ] );
 
-				if ( $delete_bookmark !== false ) {
+				$deleted = false !== $delete_bookmark && $delete_bookmark > 0;
+				if ( $deleted !== false ) {
 					do_action( 'cbxbookmark_bookmark_removed', $bookmark_id, $bookmark['user_id'], $object_id, $object_type );
 				}
 			}
@@ -587,20 +588,6 @@ if ( ! function_exists( 'cbxwpbookmarks_delete_bookmarks' ) ) {
 				}
 
 				cbxwpbookmarks_delete_bookmark( $bookmark_id, $user_id, $object_id, $object_type );
-
-				/*do_action( 'cbxbookmark_bookmark_removed_before', $bookmark_id, $user_id, $object_id, $object_type );
-
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$delete_bookmark = $wpdb->delete( $bookmark_table,
-					[
-						'object_id' => $object_id,
-						'user_id'   => $user_id,
-					],
-					[ '%d', '%d' ] );
-
-				if ( $delete_bookmark !== false ) {
-					do_action( 'cbxbookmark_bookmark_removed', $bookmark_id, $user_id, $object_id, $object_type );
-				}*/
 			}
 		}
 	}//end cbxwpbookmarks_delete_bookmarks
@@ -656,8 +643,10 @@ if ( ! function_exists( ' cbxwpbookmarks_delete_bookmark' ) ) {
 				[ '%d', '%d', '%d' ] );
 		}
 
+		$deleted = false !== $delete_bookmark && $delete_bookmark > 0;
 
-		if ( $delete_bookmark !== false ) {
+
+		if ( $deleted) {
 			do_action( 'cbxbookmark_bookmark_removed', $bookmark_id, $user_id, $object_id, $object_type, $category_id );
 		}
 

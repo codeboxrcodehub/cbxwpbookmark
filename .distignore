@@ -6,3 +6,5 @@
 .distignore
 .gitignore
 .gitattributes
+
+php-scope-config.php
